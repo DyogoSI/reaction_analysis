@@ -129,13 +129,12 @@
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
     <script type="text/javascript">
-        // Link do seu modelo gerado pelo Teachable Machine
+        // Cole aqui o link do seu modelo gerado pelo Teachable Machine
         const URL = "https://teachablemachine.withgoogle.com/models/iJtIWV6h1/";
 
         let model, webcam, labelContainer, maxPredictions;
 
         async function init() {
-            // Muda o texto do botão para indicar carregamento
             const btn = document.getElementById("start-btn");
             btn.innerText = "Carregando modelo...";
             btn.disabled = true;
@@ -148,24 +147,22 @@
             maxPredictions = model.getTotalClasses();
 
             const flip = true; 
-            webcam = new tmImage.Webcam(250, 250, flip); // Aumentei um pouco a resolução padrão
+            webcam = new tmImage.Webcam(250, 250, flip); 
             await webcam.setup(); 
             await webcam.play();
             window.requestAnimationFrame(loop);
 
-            // Adiciona a webcam na tela
             document.getElementById("webcam-container").appendChild(webcam.canvas);
             
-            // Prepara a interface das labels com barras de progresso
             labelContainer = document.getElementById("label-container");
-            labelContainer.innerHTML = ""; // Limpa antes de criar
+            labelContainer.innerHTML = ""; 
 
             for (let i = 0; i < maxPredictions; i++) {
                 const row = document.createElement("div");
                 row.className = "prediction-row";
                 row.innerHTML = `
                     <div class="label-info">
-                        <span class="label-name" id="name-${i}">Classe ${i}</span>
+                        <span class="label-name" id="name-${i}">Carregando...</span>
                         <span class="label-prob" id="prob-${i}">0%</span>
                     </div>
                     <div class="progress-bg">
@@ -175,7 +172,6 @@
                 labelContainer.appendChild(row);
             }
 
-            // Oculta o botão após iniciar
             btn.style.display = "none";
         }
 
@@ -188,23 +184,28 @@
         async function predict() {
             const prediction = await model.predict(webcam.canvas);
             for (let i = 0; i < maxPredictions; i++) {
-                const className = prediction[i].className;
+                
+                let className = prediction[i].className;
+                
+            
+                if (className.toLowerCase() === "neutro") {
+                    className = "Pensativo";
+                }
+                // ------------------------------------------
+
                 const probValue = prediction[i].probability;
                 const probPercent = (probValue * 100).toFixed(0);
 
-                // Atualiza os textos
                 document.getElementById(`name-${i}`).innerText = className;
                 document.getElementById(`prob-${i}`).innerText = probPercent + "%";
                 
-                // Anima a barra de progresso
                 const barra = document.getElementById(`fill-${i}`);
                 barra.style.width = probPercent + "%";
 
-                // Muda a cor da barra se a confiança for alta (> 80%)
                 if (probValue > 0.8) {
-                    barra.style.backgroundColor = "#10b981"; // Verde
+                    barra.style.backgroundColor = "#10b981"; 
                 } else {
-                    barra.style.backgroundColor = "#3b82f6"; // Azul padrão
+                    barra.style.backgroundColor = "#3b82f6"; 
                 }
             }
         }
